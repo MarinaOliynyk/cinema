@@ -1,23 +1,24 @@
 package org.academy;
 
-import org.academy.controller.PersonController;
-import org.academy.controller.WelcomeController;
-import org.academy.entity.Person;
-import org.academy.repository.impl.PersonRepositoryImpl;
-import org.academy.service.PersonService;
-import org.academy.service.impl.PersonServiceImpl;
+import org.academy.entity.User;
+import org.academy.repository.impl.UserRepositoryImpl;
+
+import java.util.Optional;
+
+import static org.academy.entity.enums.Role.USER;
+
 
 public class Main {
 
     public static void main(String[] args) {
-        PersonRepositoryImpl personRepositoryImpl = new PersonRepositoryImpl();
-        PersonService personService = new PersonServiceImpl(personRepositoryImpl);
-        PersonController personController = new PersonController(personService);
-        WelcomeController welcomeController = new WelcomeController(personController);
-        welcomeController.start();
-
-        PersonRepositoryImpl personRepository = new PersonRepositoryImpl();
-        Person person = personRepository.getById(4);
-        System.out.println(person);
+/**перенести всё из Main оставив только запуск
+ * Application app = new Application();
+ * app.run();
+ */
+        UserRepositoryImpl userRepositoryImpl = new UserRepositoryImpl();
+        User user = new User("Sasha", "1234", USER);
+        userRepositoryImpl.create(user);
+        Optional<User> byLogin = userRepositoryImpl.findByLogin(user.getLogin());
+        System.out.println(byLogin);
     }
 }
