@@ -15,7 +15,7 @@ import java.util.Optional;
 public class UserRepositoryImpl implements UserRepository {
 
     private static final String CREATE_USER_SQL = "INSERT INTO users (login, password, role) VALUES (?, ?, ?)";
-    private static final String GET_USER_BY_LOGIN_SQL = "SELECT * FROM users WHERE login = ?;";
+    private static final String GET_USER_BY_LOGIN_SQL = "SELECT * FROM users WHERE login = ?";
 
     @Override
     public Optional<User> findByLogin(String login) {
