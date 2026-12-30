@@ -24,6 +24,10 @@ public class TicketRepositoryImpl implements TicketRepository {
             " VALUES (?, ?, ?, ?, ?)";
     private static final String GET_TICKETS_BY_FILM_SQL = "SELECT * FROM tickets WHERE film_id = ?";
     private static final String GET_TICKETS_BY_USER_SQL = "SELECT * FROM tickets WHERE user_id = ?";
+    private static final String GET_TICKET_BY_ID_SQL = "SELECT * FROM tickets WHERE id = ?";
+    private static final String GET_ALL_TICKETS_SQL = "SELECT * FROM tickets";
+    private static final String UPDATE_TICKET_SQL = "UPDATE tickets SET user_id = ?, seat = ?, price = ?, is_seat_sold = ? WHERE id = ?";
+    private static final String DELETE_TICKET_SQL = "DELETE FROM tickets WHERE id = ?";
 
     private final UserRepository userRepository;
     private final FilmRepository filmRepository;
@@ -100,22 +104,86 @@ public class TicketRepositoryImpl implements TicketRepository {
     }
 
     @Override
-    public Ticket getById(Integer integer) {
+    public Ticket getById(Integer id) {
+        try (Connection connection = ConnectionManager.open()) {
+            PreparedStatement statement = connection.prepareStatement(GET_TICKET_BY_ID_SQL);
+            statement.setInt(1, id);
+            ResultSet result = statement.executeQuery();
+            if (result.next()) {
+                int ticketId = result.getInt("id");
+                Integer userId = result.getObject("user_id", Integer.class);
+                Integer filmId = result.getObject("film_id", Integer.class);
+                User user = userId != null ? userRepository.getById(userId) : null;
+                Film film = filmId != null ? filmRepository.getById(filmId) : null;
+                int seat = result.getInt("seat");
+                double price = result.getDouble("price");
+                boolean isSeatSold = result.getBoolean("is_seat_sold");
+                return new Ticket(ticketId, user, film, seat, price, isSeatSold);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
         return null;
     }
 
     @Override
     public List<Ticket> getAll() {
-        return List.of();
+        List<Ticket> tickets = new ArrayList<>();
+        try (Connection connection = ConnectionManager.open()) {
+            PreparedStatement statement = connection.prepareStatement(GET_ALL_TICKETS_SQL);
+            ResultSet result = statement.executeQuery();
+            while (result.next()) {
+                int id = result.getInt("id");
+                Integer userId = result.getObject("user_id", Integer.class);
+                Integer filmId = result.getObject("film_id", Integer.class);
+                User user = userId != null ? userRepository.getById(userId) : null;
+                Film film = filmId != null ? filmRepository.getById(filmId) : null;
+                int seat = result.getInt("seat");
+                double price = result.getDouble("price");
+                boolean isSeatSold = result.getBoolean("is_seat_sold");
+                Ticket ticket = new Ticket(id, user, film, seat, price, isSeatSold);
+                tickets.add(ticket);
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+        return tickets;
     }
 
     @Override
-    public Ticket update(Ticket entity) {
+    public Ticket update(Ticket ticket) {
+        try (Connection connection = ConnectionManager.open()) {
+            PreparedStatement statement = connection.prepareStatement(UPDATE_TICKET_SQL);
+            if (ticket.getUser() != null) {
+                statement.setInt(1, ticket.getUser().getId());
+            } else {
+                statement.setNull(1, Types.INTEGER);
+            }
+            statement.setInt(2, ticket.getSeat());
+            statement.setDouble(3, ticket.getPrice());
+            statement.setBoolean(4, ticket.getIsSeatSold());
+            statement.setInt(5, ticket.getId());
+            if (statement.executeUpdate() > 0) {
+                return ticket;
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
         return null;
     }
 
     @Override
-    public Ticket delete(Integer integer) {
-        return null;
+    public Ticket delete(Integer id) {
+        Ticket ticket = getById(id);
+        if (ticket == null) return null;
+
+        try (Connection connection = ConnectionManager.open()) {
+            PreparedStatement statement = connection.prepareStatement(DELETE_TICKET_SQL);
+            statement.setInt(1, id);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+        return ticket;
     }
 }

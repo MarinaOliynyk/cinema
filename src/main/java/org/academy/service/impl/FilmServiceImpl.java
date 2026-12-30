@@ -10,7 +10,7 @@ import java.util.List;
 @AllArgsConstructor
 public class FilmServiceImpl implements FilmService {
 
-    private FilmRepository filmRepository;
+    private final FilmRepository filmRepository;
 
     @Override
     public void create(Film film) {
@@ -20,15 +20,10 @@ public class FilmServiceImpl implements FilmService {
             throw new RuntimeException("Фильм с id: " + film.getId() + " не был создан.");
         }
         System.out.println("Фильм " + film.getTitle() + "  в БД!");
-
-        getAllFilms();
     }
 
     @Override
-    public void getAllFilms() {
-        List<Film> films = filmRepository.getAll();
-        for (Film film : films) {
-            System.out.println(film);
-        }
+    public List<Film> getAllFilms() {
+        return filmRepository.getAll();
     }
 }
