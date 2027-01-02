@@ -6,18 +6,18 @@ import org.academy.entity.enums.ErrorCode;
 
 @Getter
 @Setter
-public class EmailException extends RuntimeException {
+public class AuthenticationException extends RuntimeException {
 
     private ErrorCode errorCode;
 
-    public EmailException(String message) {
+    public AuthenticationException(String message) {
         super(message);
 
     }
 
-    public EmailException(String message, ErrorCode code) {
-        //code
+    public AuthenticationException(String message, ErrorCode code) {
         super(message);
+        this.errorCode = code;
     }
 
 }
