@@ -1,5 +1,6 @@
 package org.academy;
 
+import lombok.extern.slf4j.Slf4j;
 import org.academy.controller.FilmController;
 import org.academy.controller.TicketController;
 import org.academy.controller.UserController;
@@ -18,9 +19,11 @@ import org.academy.service.impl.FilmServiceImpl;
 import org.academy.service.impl.TicketServiceImpl;
 import org.academy.service.impl.UserServiceImpl;
 
+@Slf4j
 public class Application {
 
     public void run() {
+        log.info("Приложение запущено");
         UserRepository userRepository = new UserRepositoryImpl();
         FilmRepository filmRepository = new FilmRepositoryImpl();
         TicketRepository ticketRepository = new TicketRepositoryImpl(userRepository, filmRepository);

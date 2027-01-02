@@ -7,7 +7,6 @@ import org.academy.entity.User;
 import org.academy.repository.FilmRepository;
 import org.academy.repository.TicketRepository;
 import org.academy.service.TicketService;
-import org.academy.util.UserLogger;
 
 import java.util.List;
 import java.util.Scanner;
@@ -39,7 +38,6 @@ public class TicketController {
         int seat = readInt();
         double price = film.getPrice();
         ticketService.buyTicket(user, film, seat, price);
-        UserLogger.log(user.getLogin(), "Пользователь купил билет на фильм \"" + film.getTitle() + "\".");
     }
 
     public void returnTicket() {
@@ -50,8 +48,11 @@ public class TicketController {
             System.out.println("Билет с таким id не найден.");
             return;
         }
+        if (!ticket.getIsSeatSold() || ticket.getUser() == null) {
+            System.out.println("Этот билет уже возвращён или не был куплен.");
+            return;
+        }
         ticketService.returnTicket(ticket);
-        UserLogger.log(ticket.getUser().getLogin(), "Пользователь вернул билет.");
         System.out.println("Билет возвращён.");
     }
 

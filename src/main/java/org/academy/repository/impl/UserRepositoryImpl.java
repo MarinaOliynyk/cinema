@@ -1,5 +1,6 @@
 package org.academy.repository.impl;
 
+import lombok.extern.slf4j.Slf4j;
 import org.academy.entity.User;
 import org.academy.entity.enums.Role;
 import org.academy.repository.UserRepository;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 public class UserRepositoryImpl implements UserRepository {
 
     private static final String CREATE_USER_SQL = "INSERT INTO users (login, password, role) VALUES (?, ?, ?)";
@@ -49,11 +51,12 @@ public class UserRepositoryImpl implements UserRepository {
             statement.setString(1, user.getLogin());
             statement.setString(2, user.getPassword());
             statement.setString(3, String.valueOf(user.getRole()));
+            log.debug("SQL: {}", CREATE_USER_SQL);
             if (statement.executeUpdate() != 0) {
                 return true;
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            log.error("Error creating user: {}", e.getMessage());
             return false;
         }
         return false;

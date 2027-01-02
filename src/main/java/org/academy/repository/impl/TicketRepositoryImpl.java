@@ -1,6 +1,7 @@
 package org.academy.repository.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.academy.entity.Film;
 import org.academy.entity.Ticket;
 import org.academy.entity.User;
@@ -17,6 +18,7 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @RequiredArgsConstructor
 public class TicketRepositoryImpl implements TicketRepository {
 
@@ -50,7 +52,7 @@ public class TicketRepositoryImpl implements TicketRepository {
                 tickets.add(ticket);
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            log.error("Error in findByUser: {}", e.getMessage());
         }
         return tickets;
     }
@@ -75,7 +77,7 @@ public class TicketRepositoryImpl implements TicketRepository {
                 tickets.add(ticket);
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            log.error("Error in findByFilm: {}", e.getMessage());
         }
         return tickets;
     }
@@ -93,11 +95,12 @@ public class TicketRepositoryImpl implements TicketRepository {
             statement.setInt(3, ticket.getSeat());
             statement.setDouble(4, ticket.getPrice());
             statement.setBoolean(5, ticket.getIsSeatSold());
+            log.debug("SQL: {}", CREATE_TICKET_SQL);
             if (statement.executeUpdate() > 0) {
                 return true;
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            log.error("Error in create: {}", e.getMessage());
             return false;
         }
         return false;
@@ -121,7 +124,7 @@ public class TicketRepositoryImpl implements TicketRepository {
                 return new Ticket(ticketId, user, film, seat, price, isSeatSold);
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            log.error("Error in getById: {}", e.getMessage());
         }
         return null;
     }
@@ -145,7 +148,7 @@ public class TicketRepositoryImpl implements TicketRepository {
                 tickets.add(ticket);
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            log.error("Error in getAll: {}", e.getMessage());
         }
         return tickets;
     }
@@ -167,7 +170,7 @@ public class TicketRepositoryImpl implements TicketRepository {
                 return ticket;
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            log.error("Error in update: {}", e.getMessage());
         }
         return null;
     }
@@ -182,7 +185,7 @@ public class TicketRepositoryImpl implements TicketRepository {
             statement.setInt(1, id);
             statement.executeUpdate();
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            log.error("Error in delete: {}", e.getMessage());
         }
         return ticket;
     }

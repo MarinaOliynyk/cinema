@@ -5,7 +5,6 @@ import org.academy.entity.User;
 import org.academy.entity.enums.Role;
 import org.academy.exception.AuthenticationException;
 import org.academy.service.UserService;
-import org.academy.util.UserLogger;
 
 import java.util.Optional;
 import java.util.Scanner;
@@ -26,7 +25,6 @@ public class UserController {
         String password = scanner.nextLine();
         User user = new User(login, password, Role.USER);
         userService.register(user);
-        UserLogger.log(login, "Пользователь " + login + " зарегистрировался.");
         System.out.println("Пользователь " + login + " зарегистрирован.");
     }
 
@@ -38,7 +36,6 @@ public class UserController {
         Optional<User> user = userService.login(login, password);
         User loggedInUser = user.orElseThrow(() -> new AuthenticationException("Неверный логин или пароль"));
         System.out.println("Вы вошли как " + loggedInUser.getLogin());
-        UserLogger.log(login, "Пользователь " + login + " вошел в приложение.");
         return loggedInUser;
     }
 

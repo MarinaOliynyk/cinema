@@ -1,11 +1,13 @@
 package org.academy.controller;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.academy.entity.User;
 import org.academy.exception.AuthenticationException;
 
 import java.util.Scanner;
 
+@Slf4j
 @AllArgsConstructor
 public class WelcomeController {
 
@@ -28,6 +30,7 @@ public class WelcomeController {
         while (true) {
             System.out.print(WELCOME);
             String step = scanner.nextLine();
+            log.debug("User selected menu point {}", step);
             // TODO: доработать UX — при неверном пароле возвращать в меню входа, а не в главное меню
             if (STEP_1.equals(step)) {
                 try {
